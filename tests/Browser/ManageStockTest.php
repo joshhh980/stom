@@ -36,6 +36,7 @@ class ManageStockTest extends DuskTestCase
             $browser->pause(200);
 
             $browser->type('quantity', '150')
+                ->type('price', '52.75')
                 ->type('expiry_date', $inputExpiryFormat)
                 ->type('batch_no', 'BAT-2026-X99');
 
@@ -47,6 +48,17 @@ class ManageStockTest extends DuskTestCase
                 ->assertSeeIn('#stocks_table tbody', $item->name)
                 ->assertSeeIn('#stocks_table tbody', '150');
         });
+
+        $this->assertDatabaseHas('stock_list', [
+            'item_id' => $item->id,
+            'quantity' => 150,
+            'price' => 52.75,
+            'total' => 7912.5,
+        ]);
+        $this->assertDatabaseHas('item_list', [
+            'id' => $item->id,
+            'cost' => 52.75,
+        ]);
     }
 
 

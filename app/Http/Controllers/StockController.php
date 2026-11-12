@@ -11,6 +11,7 @@ use App\Enums\Status;
 use App\Enums\StockType;
 use App\Http\Requests\SaveStockRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class StockController extends Controller
 {
@@ -55,8 +56,7 @@ class StockController extends Controller
     {
         $validated = $request->validated();
 
-        $item = Item::findOrFail($validated['item_id']);
-        $price = $item->cost ?? 0;
+        $price = $validated['price'];
 
         $stockData = [
             'item_id'     => $validated['item_id'],
@@ -68,7 +68,11 @@ class StockController extends Controller
             'batch_no'    => $validated['batch_no'],
         ];
 
-        $stock = Stock::updateOrCreate(['id' => $validated['id'] ?? null], $stockData);
+        $stock = DB::transaction(function () use ($validated, $price, $stockData) {
+            Item::whereKey($validated['item_id'])->update(['cost' => $price]);
+
+            return Stock::updateOrCreate(['id' => $validated['id'] ?? null], $stockData);
+        });
 
         AuditLog::record(
             'Manual Stock Entry',

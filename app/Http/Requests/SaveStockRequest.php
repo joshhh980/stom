@@ -16,7 +16,8 @@ class SaveStockRequest extends FormRequest
         return [
             'id'          => 'nullable|integer|exists:stock_list,id',
             'item_id'     => 'required|integer|exists:item_list,id',
-            'quantity' => 'required|numeric|min:0.01',
+            'quantity'    => 'required|numeric|min:0.01',
+            'price'       => 'required|numeric|min:0',
             'expiry_date' => 'nullable|date|after_or_equal:today',
             'batch_no'    => 'nullable|string|max:100',
         ];
