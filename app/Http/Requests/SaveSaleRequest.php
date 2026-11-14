@@ -22,7 +22,7 @@ class SaveSaleRequest extends FormRequest
             'item_id'   => 'required|array|min:1',
             'item_id.*' => 'required|integer|exists:item_list,id',
             'qty'       => 'required|array|min:1',
-            'qty.*'     => 'required|numeric|min:0',
+            'qty.*'     => 'required|integer|min:1',
             'price'     => 'required|array|min:1',
             'price.*'   => 'required|numeric|min:0',
         ];

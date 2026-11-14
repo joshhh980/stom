@@ -12,7 +12,7 @@
             <textarea name="description" id="description" rows="2" class="form-control">{{ old('description', $item->description) }}</textarea>
         </div>
         <div class="form-group">
-            <label for="cost">Cost</label>
+            <label for="cost">Cost / Tablet</label>
             <input type="number" name="cost" id="cost" step="any" min="0" class="form-control text-right" value="{{ old('cost', $item->cost) }}" required>
         </div>
         <div class="form-group">
@@ -24,8 +24,8 @@
         </div>
         @if(!$item->exists)
         <div class="form-group">
-            <label for="quantity">Initial Quantity</label>
-            <input type="number" name="quantity" id="quantity" min="0" class="form-control" value="{{ old('quantity') }}">
+            <label for="quantity">Initial Quantity (tablets)</label>
+            <input type="number" name="quantity" id="quantity" min="0" class="form-control" aria-label="Initial quantity in tablets" value="{{ old('quantity') }}">
         </div>
         <div class="form-group">
             <label for="expiry_date">Expiry Date</label>

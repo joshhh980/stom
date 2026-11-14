@@ -55,14 +55,14 @@
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="qty" class="control-label">Qty</label>
+                                <label for="qty" class="control-label">Qty (tablets)</label>
                                 <input name="quantity" id="qty" type="number" step="any" class="form-control rounded-0" value="{{ $stock->quantity ?? '' }}">
                             </div>
                         </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="price" class="control-label">Unit Price</label>
+                                <label for="price" class="control-label">Unit Price / Tablet</label>
                                 <input name="price" id="price" type="number" min="0" step="any" class="form-control rounded-0" value="{{ old('price', $stock->price ?? '') }}" required>
                             </div>
                         </div>

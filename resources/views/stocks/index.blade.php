@@ -42,7 +42,7 @@
                         <th class="py-1 px-2">Item Name</th>
                         <th class="py-1 px-2">Supplier</th>
                         <th class="py-1 px-2">Description</th>
-                        <th class="py-1 px-2 text-center">Available Stocks</th>
+                        <th class="py-1 px-2 text-center">Available Tablets</th>
                     </tr>
                 </thead>
                 <tbody>

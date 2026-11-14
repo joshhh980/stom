@@ -63,6 +63,7 @@
                 </div>
                 <hr>
 
+                <p class="text-muted">Enter received quantities as tablets. Cost is per tablet.</p>
                 <table class="table w-100 table-striped table-bordered" id="list">
                     <colgroup>
                         <col width="5%">
@@ -74,11 +75,11 @@
                     </colgroup>
                     <thead>
                         <tr class="text-light bg-navy">
-                            <th class="text-center py-1 px-2">Qty</th>
+                            <th class="text-center py-1 px-2">Qty (tablets)</th>
                             <th class="text-center py-1 px-2">Item</th>
                             <th class="text-center py-1 px-2">Expiry Date</th>
                             <th class="text-center py-1 px-2">Batch No</th>
-                            <th class="text-center py-1 px-2">Cost</th>
+                            <th class="text-center py-1 px-2">Cost / Tablet</th>
                             <th class="text-center py-1 px-2">Total</th>
                         </tr>
                     </thead>
@@ -110,7 +111,7 @@
                         <tr>
                             <td class="py-1 px-2 text-center qty">
                                 <!-- Keep ONLY the visible input field here so JS can modify it freely -->
-                                <input type="number" name="qty[]" class="form-control form-control-sm text-center qty-input" value="{{ $currentQty }}" max="{{ $orderQty }}" min="0">
+                                <input type="number" name="qty[]" class="form-control form-control-sm text-center qty-input" aria-label="Received quantity in tablets" value="{{ $currentQty }}" max="{{ $orderQty }}" min="0">
                             </td>
                             <td class="py-1 px-2 item">
                                 <!-- 💡 SAFELY MOVED: Hidden tracking arrays are nested here instead -->

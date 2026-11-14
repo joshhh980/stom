@@ -19,7 +19,7 @@
             {{ isset($sale) ? "Sale Details - " . $sale->sales_code : 'Create New Sale Record' }}
         </h4>
         <span class="badge badge-primary" style="font-size:14px;" id="header-total">
-            {{ config('settings.currency', 'GHS') }} {{ number_format($sale->amount ?? 0, 2) }}
+            GHS {{ number_format($sale->amount ?? 0, 2) }}
         </span>
     </div>
     <div class="card-body">
@@ -56,17 +56,17 @@
 
                 <fieldset>
                     <legend class="text-info">Select Items</legend>
+                    <p class="text-muted mb-2">Stock and quantities are counted in tablets. Unit price is per tablet; click a quantity or unit price to edit it.</p>
                     <div class="form-group mb-2">
                         <input type="text" id="item_search" class="form-control rounded-0" placeholder="Search items by name...">
                     </div>
                     <div id="item_picker">
                         <div id="item_grid">
                             @foreach($items as $item)
-                            <div class="item-card {{ $currentItems->contains('item_id', $item->id) ? 'in-cart' : '' }}" data-id="{{ $item->id }}" data-name="{{ strtolower($item->name) }}" data-max-quantity="{{ $item->max_sale_quantity }}">
-                                <span class="name">{{ $item->name }}</span>
-                                <span class="price">{{ config('settings.currency', 'GHS') }} {{ number_format($item->cost, 2) }}</span><br>
-                                <span class="stock-tag {{ $item->available_stock <= 0 ? 'out' : ($item->available_stock <= 5 ? 'low' : 'ok') }}">
-                                    {{ $item->available_stock > 0 ? number_format($item->available_stock) . ' in stock' : 'Out of stock' }}
+                            <div class="item-card {{ $currentItems->contains('item_id', $item->id) ? 'in-cart' : '' }}" data-id="{{ $item->id }}" data-name="{{ strtolower($item->name) }}">
+                                <span class="name">{{ $item->name }}</span><br>
+                                <span class="stock-tag {{ $item->available_stock <= 5 ? 'low' : 'ok' }}">
+                                    {{ number_format($item->available_stock) }} tablets in stock
                                 </span>
                             </div>
                             @endforeach
@@ -89,8 +89,8 @@
                         <tr class="text-light bg-navy">
                             <th class="text-center py-1 px-2"></th>
                             <th class="text-center py-1 px-2">Item</th>
-                            <th class="text-center py-1 px-2">Qty</th>
-                            <th class="text-center py-1 px-2">Price</th>
+                            <th class="text-center py-1 px-2">Qty (tablets)</th>
+                            <th class="text-center py-1 px-2">Unit Price / Tablet</th>
                             <th class="text-center py-1 px-2">Total</th>
                         </tr>
                     </thead>
@@ -113,17 +113,15 @@
                             </td>
 
                             <!-- Price inputs belong in the price cell -->
-                            <td class="py-1 px-2 text-right price-cell" data-value="{{ $row->price }}">
-                                <div class="input-group input-group-sm">
-                                    <div class="input-group-prepend"><span class="input-group-text">{{ config('settings.currency', 'GHS') }}</span></div>
-                                    <input type="number" name="price[]" class="form-control price-input" min="0" step="0.01" required value="{{ $row->price }}" aria-label="Price for {{ $row->item->name }}">
-                                </div>
+                            <td class="py-1 px-2 text-right editable-cell price-cell" data-value="{{ $row->price }}">
+                                <input type="hidden" name="price[]" value="{{ $row->price }}">
+                                <span class="cell-display">GHS {{ number_format($row->price, 2) }}</span>
                             </td>
 
                             <!-- Total inputs belong in the total cell -->
                             <td class="py-1 px-2 text-right total">
                                 <input type="hidden" name="total[]" value="{{ $row->total }}">
-                                <span class="cell-display-total">{{ config('settings.currency', 'GHS') }} {{ number_format($row->total, 2) }}</span>
+                                <span class="cell-display-total">GHS {{ number_format($row->total, 2) }}</span>
                             </td>
                         </tr>
                         @empty
@@ -136,7 +134,7 @@
                     <tfoot>
                         <tr>
                             <th class="text-right py-1 px-2" colspan="3">Total</th>
-                            <th class="text-right py-1 px-2 grand-total" colspan="2">{{ config('settings.currency', 'GHS') }} {{ number_format($sale->amount ?? 0, 2) }}</th>
+                            <th class="text-right py-1 px-2 grand-total" colspan="2">GHS {{ number_format($sale->amount ?? 0, 2) }}</th>
                         </tr>
                     </tfoot>
                 </table>
@@ -173,14 +171,12 @@
         <td class="py-1 px-2 text-center editable-cell qty-cell" data-value="0">
             <input type="hidden" name="item_id[]">
             <input type="hidden" name="qty[]">
+            <input type="hidden" name="price[]">
             <input type="hidden" name="total[]">
             <span class="cell-display"></span>
         </td>
-        <td class="py-1 px-2 text-right price-cell" data-value="0">
-            <div class="input-group input-group-sm">
-                <div class="input-group-prepend"><span class="input-group-text">{{ config('settings.currency', 'GHS') }}</span></div>
-                <input type="number" name="price[]" class="form-control price-input" min="0" step="0.01" required value="0" aria-label="Item price">
-            </div>
+        <td class="py-1 px-2 text-right editable-cell price-cell" data-value="0">
+            <span class="cell-display"></span>
         </td>
         <td class="py-1 px-2 text-right total"></td>
     </tr>
@@ -189,7 +185,6 @@
 @push('scripts')
 <script>
     var items = @js($items);
-    var currencyCode = @js(config('settings.currency', 'GHS'));
     var MARGIN_PERCENT = 50;
 
 
@@ -207,8 +202,6 @@
         });
 
         $(document).on('click', '.item-card', function() {
-            if ($(this).hasClass('unavailable')) return;
-
             var item = String($(this).data('id'));
             addOrIncrementItem(item);
             var card = $(this);
@@ -227,6 +220,10 @@
             display.hide();
 
             var input = $('<input type="number" step="any" min="0" class="form-control form-control-sm cell-input">').val(current);
+            input.attr(
+                'aria-label',
+                cell.hasClass('qty-cell') ? 'Quantity in tablets' : 'Unit price per tablet'
+            );
             cell.append(input);
             input.trigger('focus');
             input.select();
@@ -252,12 +249,6 @@
                     commit();
                 }
             });
-        });
-
-        $(document).on('input', '.price-input', function() {
-            var input = $(this);
-            var value = parseFloat(input.val());
-            updateCellValue(input.closest('.price-cell'), isNaN(value) ? 0 : value);
         });
 
         $('#sale-form').submit(function(e) {
@@ -324,12 +315,8 @@
         if (existing.length > 0) {
             var qtyCell = existing.find('.qty-cell');
             var newQty = (parseFloat(qtyCell.data('value')) || 0) + 1;
-            var maxQuantity = parseFloat(itemData.max_sale_quantity) || 0;
-            if (newQty > maxQuantity) return;
             updateCellValue(qtyCell, newQty);
         } else {
-            if ((parseFloat(itemData.max_sale_quantity) || 0) < 1) return;
-
             $('#empty-row').remove();
             var cost = parseFloat(itemData.cost) || 0;
             var suggestedPrice = cost > 0 ? +(cost * (1 + MARGIN_PERCENT / 100)).toFixed(2) : 0;
@@ -347,11 +334,12 @@
 
             var priceCell = tr.find('.price-cell');
             priceCell.data('value', suggestedPrice).attr('data-value', suggestedPrice);
-            priceCell.find('[name="price[]"]').val(suggestedPrice);
+            priceCell.find('.cell-display').text('GHS ' + suggestedPrice.toFixed(2));
+            qtyCell.find('[name="price[]"]').val(suggestedPrice);
 
             var total = suggestedPrice * 1;
             qtyCell.find('[name="total[]"]').val(total);
-            tr.find('.total').text(currencyCode + ' ' + total.toLocaleString('en-US', {
+            tr.find('.total').text('GHS ' + total.toLocaleString('en-US', {
                 minimumFractionDigits: 2
             }));
 
@@ -375,9 +363,10 @@
             tr.find('[name="qty[]"]').val(value);
 
             // soft warning if qty exceeds known stock
-            var stock = items[item] ? parseFloat(items[item].max_sale_quantity) || 0 : null;
+            var stock = items[item] ? parseFloat(items[item].stock) || 0 : null;
             tr.toggleClass('row-warning', stock !== null && value > stock);
         } else if (cell.hasClass('price-cell')) {
+            cell.find('.cell-display').text('GHS ' + parseFloat(value).toFixed(2));
             tr.find('[name="price[]"]').val(value);
         }
 
@@ -385,7 +374,7 @@
         var price = parseFloat(tr.find('[name="price[]"]').val()) || 0;
         var total = qty * price;
         tr.find('[name="total[]"]').val(total);
-        tr.find('.total').text(currencyCode + ' ' + total.toLocaleString('en-US', {
+        tr.find('.total').text('GHS ' + total.toLocaleString('en-US', {
             minimumFractionDigits: 2
         }));
 
@@ -407,17 +396,6 @@
     // Show a small badge on each card reflecting the qty currently in the cart
     function refreshCartBadges() {
         $('.item-card').removeClass('in-cart').find('.cart-badge').remove();
-        $('.item-card').each(function() {
-            var card = $(this);
-            var item = String(card.data('id'));
-            var maxQuantity = parseFloat(card.data('max-quantity')) || 0;
-            var row = $('table#list tbody').find('tr[data-id="' + item + '"]');
-            var qty = parseFloat(row.find('[name="qty[]"]').val()) || 0;
-            var cannotAdd = qty + 1 > maxQuantity + 0.000001;
-
-            card.toggleClass('unavailable', cannotAdd);
-            card.attr('aria-disabled', cannotAdd ? 'true' : 'false');
-        });
         $('table#list tbody tr[data-id]').each(function() {
             var item = $(this).attr('data-id');
             var qty = parseFloat($(this).find('[name="qty[]"]').val()) || 0;
@@ -441,7 +419,7 @@
             grandTotal += qty * price;
         });
 
-        var formattedTotal = currencyCode + ' ' + grandTotal.toLocaleString('en-US', {
+        var formattedTotal = 'GHS ' + grandTotal.toLocaleString('en-US', {
             minimumFractionDigits: 2
         });
 

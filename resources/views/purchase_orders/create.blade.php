@@ -49,6 +49,7 @@
 
                     <fieldset>
                         <legend class="text-info">Item Form</legend>
+                        <p class="text-muted">Enter quantities as tablets. The cost shown is per tablet.</p>
                         <div class="row justify-content-start align-items-end">
                             <div class="col-md-3">
                                 <div class="form-group"><label for="item_id">Item</label><select id="item_id" class="custom-select select2">
@@ -56,7 +57,7 @@
                                     </select></div>
                             </div>
                             <div class="col-md-2">
-                                <div class="form-group"><label for="qty">Qty</label><input type="number" step="any" class="form-control rounded-0" id="qty"></div>
+                                <div class="form-group"><label for="qty">Qty (tablets)</label><input type="number" step="any" class="form-control rounded-0" id="qty"></div>
                             </div>
                             <div class="col-md-2">
                                 <div class="form-group"><label for="expiry_date">Expiry Date</label><input type="date" class="form-control rounded-0" id="expiry_date"></div>
@@ -83,11 +84,11 @@
                         <thead>
                             <tr class="text-light bg-navy">
                                 <th class="text-center py-1 px-2"></th>
-                                <th class="text-center py-1 px-2">Qty</th>
+                                <th class="text-center py-1 px-2">Qty (tablets)</th>
                                 <th class="text-center py-1 px-2">Item</th>
                                 <th class="text-center py-1 px-2">Expiry Date</th>
                                 <th class="text-center py-1 px-2">Batch No</th>
-                                <th class="text-center py-1 px-2">Cost</th>
+                                <th class="text-center py-1 px-2">Cost / Tablet</th>
                                 <th class="text-center py-1 px-2">Total</th>
                             </tr>
                         </thead>

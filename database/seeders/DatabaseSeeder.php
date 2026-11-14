@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call(SystemInfoSeeder::class);
 
         DB::table('users')->update([
-            'password' => \Illuminate\Support\Facades\Hash::make('your-new-secure-password'),
+            'password' => \Illuminate\Support\Facades\Hash::make('password'),
             'updated_at' => now(), // Keeps the timestamps accurate
         ]);
     }

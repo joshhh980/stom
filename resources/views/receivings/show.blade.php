@@ -33,9 +33,9 @@
             <table class="table table-striped table-bordered" id="list">
                 <thead>
                     <tr class="text-light bg-navy">
-                        <th class="text-center py-1 px-2">Qty</th>
+                        <th class="text-center py-1 px-2">Qty (tablets)</th>
                         <th class="text-center py-1 px-2">Item</th>
-                        <th class="text-center py-1 px-2">Cost</th>
+                        <th class="text-center py-1 px-2">Cost / Tablet</th>
                         <th class="text-center py-1 px-2">Total</th>
                     </tr>
                 </thead>

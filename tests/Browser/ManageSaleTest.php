@@ -29,7 +29,7 @@ class ManageSaleTest extends DuskTestCase
         $this->assertNotNull($item);
 
         $expectedTotal = round(
-            round(($item->cost ?? 500.00) * 1.20, 2) * 2,
+            round(($item->cost ?? 500.00) * 1.50, 2) * 2,
             2
         );
 

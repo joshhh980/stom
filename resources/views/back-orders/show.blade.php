@@ -14,8 +14,8 @@
             <thead>
                 <tr class="text-light bg-navy">
                     <th>Item</th>
-                    <th class="text-right">Quantity</th>
-                    <th class="text-right">Price</th>
+                    <th class="text-right">Quantity (tablets)</th>
+                    <th class="text-right">Cost / Tablet</th>
                     <th class="text-right">Total</th>
                 </tr>
             </thead>
