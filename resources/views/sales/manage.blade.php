@@ -13,149 +13,156 @@
     </div>
     @endif
 
-<div class="card card-outline card-primary">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h4 class="card-title mb-0">
-            {{ isset($sale) ? "Sale Details - " . $sale->sales_code : 'Create New Sale Record' }}
-        </h4>
-        <span class="badge badge-primary" style="font-size:14px;" id="header-total">
-            GHS {{ number_format($sale->amount ?? 0, 2) }}
-        </span>
-    </div>
-    <div class="card-body">
-        <form action="" id="sale-form">
-            @csrf
-            <input type="hidden" name="id" value="{{ $sale->id ?? '' }}">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-md-6">
-                        <label class="control-label text-info">Sale Code</label>
-                        <input type="text" class="form-control form-control-sm rounded-0"
-                            value="{{ $sale->sales_code ?? 'Auto-generated on save' }}" readonly>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="client" class="control-label text-info">Client Name</label>
-                            <input type="text" name="client" class="form-control form-control-sm rounded-0"
-                                value="{{ $sale->client ?? 'Guest' }}">
+    <div class="card card-outline card-primary">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">
+                {{ isset($sale) ? "Sale Details - " . $sale->sales_code : 'Create New Sale Record' }}
+            </h4>
+            <span class="badge badge-primary" style="font-size:14px;" id="header-total">
+                GHS {{ number_format($sale->amount ?? 0, 2) }}
+            </span>
+        </div>
+        <div class="card-body">
+            <form action="" id="sale-form">
+                @csrf
+                <input type="hidden" name="id" value="{{ $sale->id ?? '' }}">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="control-label text-info">Sale Code</label>
+                            <input type="text" class="form-control form-control-sm rounded-0"
+                                value="{{ $sale->sales_code ?? 'Auto-generated on save' }}" readonly>
                         </div>
-                    </div>
-
-                    @if(auth()->user()?->isAdmin())
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="date_created" class="control-label text-info">Date Created</label>
-                            <input name="date_created" id="date_created" type="date" class="form-control form-control-sm rounded-0"
-                                value="{{ isset($sale) ? \Carbon\Carbon::parse($sale->date_created)->format('Y-m-d') : date('Y-m-d') }}">
-                        </div>
-                    </div>
-                    @endif
-                </div>
-                <hr>
-
-
-                <fieldset>
-                    <legend class="text-info">Select Items</legend>
-                    <p class="text-muted mb-2">Stock and quantities are counted in tablets. Unit price is per tablet; click a quantity or unit price to edit it.</p>
-                    <div class="form-group mb-2">
-                        <input type="text" id="item_search" class="form-control rounded-0" placeholder="Search items by name...">
-                    </div>
-                    <div id="item_picker">
-                        <div id="item_grid">
-                            @foreach($items as $item)
-                            <div class="item-card {{ $currentItems->contains('item_id', $item->id) ? 'in-cart' : '' }}" data-id="{{ $item->id }}" data-name="{{ strtolower($item->name) }}">
-                                <span class="name">{{ $item->name }}</span><br>
-                                <span class="stock-tag {{ $item->available_stock <= 5 ? 'low' : 'ok' }}">
-                                    {{ number_format($item->available_stock) }} tablets in stock
-                                </span>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="client" class="control-label text-info">Client Name</label>
+                                <input type="text" name="client" class="form-control form-control-sm rounded-0"
+                                    value="{{ $sale->client ?? 'Guest' }}">
                             </div>
-                            @endforeach
                         </div>
-                        <div id="item_search_empty">No items match your search.</div>
+
+                        @if(auth()->user()?->isAdmin())
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="date_created" class="control-label text-info">Date Created</label>
+                                <input name="date_created" id="date_created" type="date" class="form-control form-control-sm rounded-0"
+                                    value="{{ isset($sale) ? \Carbon\Carbon::parse($sale->date_created)->format('Y-m-d') : date('Y-m-d') }}">
+                            </div>
+                        </div>
+                        @endif
                     </div>
-                </fieldset>
-                <hr>
+                    <hr>
 
 
-                <table class="table table-striped table-bordered" id="list">
-                    <colgroup>
-                        <col width="8%">
-                        <col width="34%">
-                        <col width="18%">
-                        <col width="20%">
-                        <col width="20%">
-                    </colgroup>
-                    <thead>
-                        <tr class="text-light bg-navy">
-                            <th class="text-center py-1 px-2"></th>
-                            <th class="text-center py-1 px-2">Item</th>
-                            <th class="text-center py-1 px-2">Qty (tablets)</th>
-                            <th class="text-center py-1 px-2">Unit Price / Tablet</th>
-                            <th class="text-center py-1 px-2">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($currentItems as $row)
-                        <tr data-id="{{ $row->item_id }}">
-                            <td class="py-1 px-2 text-center">
-                                <button class="btn btn-outline-danger btn-sm rem_row" type="button" title="Remove"><i class="fa fa-times"></i></button>
-                            </td>
-                            <td class="py-1 px-2 item">
-                                <span class="item-name">{{ $row->item->name }}</span><br>
-                                <span class="item-desc">{{ $row->item->description }}</span>
-                            </td>
+                    <fieldset>
+                        <legend class="text-info">Select Items</legend>
+                        <p class="text-muted mb-2">Stock and quantities are counted in tablets. Unit price is per tablet; click a quantity or unit price to edit it.</p>
+                        <div class="form-group mb-2">
+                            <input type="text" id="item_search" class="form-control rounded-0" placeholder="Search items by name...">
+                        </div>
+                        <div id="item_picker">
+                            <div id="item_grid">
+                                @foreach($items as $item)
+                                @php
+                                $sellingPrice = ($item->cost ?? 0) > 0 ? $item->cost * 1.5 : 0;
+                                @endphp
+                                <div class="item-card {{ $currentItems->contains('item_id', $item->id) ? 'in-cart' : '' }}" data-id="{{ $item->id }}" data-name="{{ strtolower($item->name) }}">
+                                    <span class="name">{{ $item->name }}</span><br>
+                                    <span class="price font-weight-bold text-primary">
+                                        GHS {{ number_format($sellingPrice, 2) }}
+                                    </span><br>
+                                    <span class="stock-tag {{ $item->available_stock <= 5 ? 'low' : 'ok' }}">
+                                        {{ number_format($item->available_stock) }} tablets in stock
+                                    </span>
+                                </div>
+                                @endforeach
+                            </div>
 
-                            <!-- Qty inputs belong in the qty cell -->
-                            <td class="py-1 px-2 text-center editable-cell qty-cell" data-value="{{ $row->quantity }}">
-                                <input type="hidden" name="item_id[]" value="{{ $row->item_id }}">
-                                <input type="hidden" name="qty[]" value="{{ $row->quantity }}">
-                                <span class="cell-display">{{ number_format($row->quantity) }}</span>
-                            </td>
+                            <div id="item_search_empty">No items match your search.</div>
+                        </div>
+                    </fieldset>
+                    <hr>
 
-                            <!-- Price inputs belong in the price cell -->
-                            <td class="py-1 px-2 text-right editable-cell price-cell" data-value="{{ $row->price }}">
-                                <input type="hidden" name="price[]" value="{{ $row->price }}">
-                                <span class="cell-display">GHS {{ number_format($row->price, 2) }}</span>
-                            </td>
 
-                            <!-- Total inputs belong in the total cell -->
-                            <td class="py-1 px-2 text-right total">
-                                <input type="hidden" name="total[]" value="{{ $row->total }}">
-                                <span class="cell-display-total">GHS {{ number_format($row->total, 2) }}</span>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr id="empty-row">
-                            <td colspan="5">No items added yet. Click an item above to get started.</td>
-                        </tr>
-                        @endforelse
+                    <table class="table table-striped table-bordered" id="list">
+                        <colgroup>
+                            <col width="8%">
+                            <col width="34%">
+                            <col width="18%">
+                            <col width="20%">
+                            <col width="20%">
+                        </colgroup>
+                        <thead>
+                            <tr class="text-light bg-navy">
+                                <th class="text-center py-1 px-2"></th>
+                                <th class="text-center py-1 px-2">Item</th>
+                                <th class="text-center py-1 px-2">Qty (tablets)</th>
+                                <th class="text-center py-1 px-2">Unit Price / Tablet</th>
+                                <th class="text-center py-1 px-2">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($currentItems as $row)
+                            <tr data-id="{{ $row->item_id }}">
+                                <td class="py-1 px-2 text-center">
+                                    <button class="btn btn-outline-danger btn-sm rem_row" type="button" title="Remove"><i class="fa fa-times"></i></button>
+                                </td>
+                                <td class="py-1 px-2 item">
+                                    <span class="item-name">{{ $row->item->name }}</span><br>
+                                    <span class="item-desc">{{ $row->item->description }}</span>
+                                </td>
 
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <th class="text-right py-1 px-2" colspan="3">Total</th>
-                            <th class="text-right py-1 px-2 grand-total" colspan="2">GHS {{ number_format($sale->amount ?? 0, 2) }}</th>
-                        </tr>
-                    </tfoot>
-                </table>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="remarks" class="text-info control-label">Remarks</label>
-                            <textarea name="remarks" id="remarks" rows="3" class="form-control rounded-0">{{ $sale->remarks ?? '' }}</textarea>
+                                <!-- Qty inputs belong in the qty cell -->
+                                <td class="py-1 px-2 text-center editable-cell qty-cell" data-value="{{ $row->quantity }}">
+                                    <input type="hidden" name="item_id[]" value="{{ $row->item_id }}">
+                                    <input type="hidden" name="qty[]" value="{{ $row->quantity }}">
+                                    <span class="cell-display">{{ number_format($row->quantity) }}</span>
+                                </td>
+
+                                <!-- Price inputs belong in the price cell -->
+                                <td class="py-1 px-2 text-right editable-cell price-cell" data-value="{{ $row->price }}">
+                                    <input type="hidden" name="price[]" value="{{ $row->price }}">
+                                    <span class="cell-display">GHS {{ number_format($row->price, 2) }}</span>
+                                </td>
+
+                                <!-- Total inputs belong in the total cell -->
+                                <td class="py-1 px-2 text-right total">
+                                    <input type="hidden" name="total[]" value="{{ $row->total }}">
+                                    <span class="cell-display-total">GHS {{ number_format($row->total, 2) }}</span>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr id="empty-row">
+                                <td colspan="5">No items added yet. Click an item above to get started.</td>
+                            </tr>
+                            @endforelse
+
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th class="text-right py-1 px-2" colspan="3">Total</th>
+                                <th class="text-right py-1 px-2 grand-total" colspan="2">GHS {{ number_format($sale->amount ?? 0, 2) }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="remarks" class="text-info control-label">Remarks</label>
+                                <textarea name="remarks" id="remarks" rows="3" class="form-control rounded-0">{{ $sale->remarks ?? '' }}</textarea>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </form>
+            </form>
+        </div>
+        <div class="card-footer py-1 text-center">
+            <button class="btn btn-flat btn-primary" type="submit" form="sale-form" id="save-btn">
+                <i class="fa fa-save"></i> Save
+            </button>
+            <a class="btn btn-flat btn-dark" href="{{ route('sales.index') }}">Cancel</a>
+        </div>
     </div>
-    <div class="card-footer py-1 text-center">
-        <button class="btn btn-flat btn-primary" type="submit" form="sale-form" id="save-btn">
-            <i class="fa fa-save"></i> Save
-        </button>
-        <a class="btn btn-flat btn-dark" href="{{ route('sales.index') }}">Cancel</a>
-    </div>
-</div>
 </div>
 
 {{-- Hidden HTML Clone Row Template Layer --}}
