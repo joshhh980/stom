@@ -14,8 +14,8 @@
             <thead>
                 <tr class="text-light bg-navy">
                     <th>Item</th>
-                    <th class="text-right">Quantity (tablets)</th>
-                    <th class="text-right">Cost / Tablet</th>
+                    <th class="text-right">Quantity</th>
+                    <th class="text-right">Cost / Unit</th>
                     <th class="text-right">Total</th>
                 </tr>
             </thead>
@@ -23,7 +23,7 @@
                 @foreach($backOrder->items as $item)
                     <tr>
                         <td>{{ $item->name }}</td>
-                        <td class="text-right">{{ number_format($item->pivot->quantity, 2) }}</td>
+                        <td class="text-right">{{ number_format($item->pivot->quantity, 2) }} {{ $item->unit ?? 'unit' }}</td>
                         <td class="text-right">{{ number_format($item->pivot->price, 2) }}</td>
                         <td class="text-right">{{ number_format($item->pivot->total, 2) }}</td>
                     </tr>

@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Receiving;
 use App\Models\PurchaseOrder;
 use App\Models\BackOrder;
+use App\Models\Item;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\ReceivingOrigin;
 
@@ -58,6 +59,7 @@ class HandleBackOrderLifecycle
         // Map short items onto intermediate relationship pivot lists
         $subTotalBO = 0;
         $pivotData = [];
+        $itemUnits = Item::whereIn('id', $data['item_id'] ?? [])->pluck('unit', 'id');
 
         foreach ($data['item_id'] as $k => $itemId) {
             if (!in_array($k, $boItemIds)) {
@@ -73,6 +75,7 @@ class HandleBackOrderLifecycle
                 'quantity'    => $remQty,
                 'price'       => $price,
                 'total'       => $lineTotalBO,
+                'unit'        => $itemUnits->get($itemId),
                 'expiry_date' => $data['expiry_date'][$k] ?? null,
                 'batch_no'    => $data['batch_no'][$k] ?? null,
             ];

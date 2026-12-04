@@ -16,15 +16,15 @@
             <thead>
                 <tr>
                     <th class="item-column">Item</th>
-                    <th class="qty-column">Tablets</th>
-                    <th class="money-column">Unit Price / Tablet</th>
+                    <th class="qty-column">Qty</th>
+                    <th class="money-column">Unit Price</th>
                     <th class="money-column">Total</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($stocks as $stock)
                 <tr>
-                    <td>{{ $stock->item->name ?? 'Unknown Item' }}</td>
+                    <td>{{ $stock->item->name ?? 'Unknown Item' }} ({{ $stock->item->unit ?? 'unit' }})</td>
                     <td class="numeric">{{ number_format($stock->quantity) }}</td>
                     <td class="numeric">{{ number_format($stock->price, 2) }}</td>
                     <td class="numeric">{{ number_format($stock->total, 2) }}</td>
@@ -62,15 +62,15 @@
             <thead>
                 <tr class="text-light bg-navy">
                     <th>Item</th>
-                    <th class="text-right">Qty (tablets)</th>
-                    <th class="text-right">Unit Price / Tablet</th>
+                    <th class="text-right">Qty</th>
+                    <th class="text-right">Unit Price</th>
                     <th class="text-right">Total</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($stocks as $stock)
                     <tr>
-                        <td>{{ $stock->item->name ?? 'Unknown Item' }}</td>
+                        <td>{{ $stock->item->name ?? 'Unknown Item' }} ({{ $stock->item->unit ?? 'unit' }})</td>
                         <td class="text-right">{{ number_format($stock->quantity) }}</td>
                         <td class="text-right">{{ number_format($stock->price, 2) }}</td>
                         <td class="text-right">{{ number_format($stock->total, 2) }}</td>

@@ -45,7 +45,7 @@
                                 <select name="item_id" id="item_id" class="custom-select select2" {{ isset($stock) ? 'readonly' : '' }}>
                                     <option disabled {{ is_null($stock) ? 'selected' : '' }}></option>
                                     @foreach($items as $item)
-                                    <option value="{{ $item->id }}" data-cost="{{ $item->cost ?? 0 }}" {{ (optional($stock)->item_id == $item->id) ? 'selected' : '' }}>
+                                    <option value="{{ $item->id }}" data-cost="{{ $item->cost ?? 0 }}" data-unit="{{ $item->unit }}" {{ (optional($stock)->item_id == $item->id) ? 'selected' : '' }}>
                                         {{ $item->name }}
                                     </option>
                                     @endforeach
@@ -55,14 +55,14 @@
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="qty" class="control-label">Qty (tablets)</label>
+                                <label for="qty" class="control-label">Qty</label>
                                 <input name="quantity" id="qty" type="number" step="any" class="form-control rounded-0" value="{{ $stock->quantity ?? '' }}">
                             </div>
                         </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="price" class="control-label">Unit Price / Tablet</label>
+                                <label for="price" id="price-unit-label" class="control-label">Unit Price / {{ $stock?->item?->unit ?? 'unit' }}</label>
                                 <input name="price" id="price" type="number" min="0" step="any" class="form-control rounded-0" value="{{ old('price', $stock->price ?? '') }}" required>
                             </div>
                         </div>
@@ -108,6 +108,7 @@
 
         $('#item_id').on('change', function() {
             $('#price').val($(this).find(':selected').data('cost') || 0);
+            $('#price-unit-label').text('Unit Price / ' + ($(this).find(':selected').data('unit') || 'unit'));
         });
 
         $('#stock-form').submit(function(e) {

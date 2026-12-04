@@ -33,7 +33,6 @@ class PurchaseOrderRequest extends FormRequest
             
             'expiry_date'   => 'nullable|array',
             'batch_no'      => 'nullable|array',
-            'unit'          => 'nullable|array',
         ];
     }
 }

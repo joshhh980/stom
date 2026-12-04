@@ -32,11 +32,11 @@
                 </colgroup>
                 <thead>
                     <tr class="text-light bg-navy">
-                        <th class="text-center py-1 px-2">Qty (tablets)</th>
+                        <th class="text-center py-1 px-2">Qty</th>
                         <th class="text-center py-1 px-2">Item</th>
                         <th class="text-center py-1 px-2">Expiry Date</th>
                         <th class="text-center py-1 px-2">Batch No</th>
-                        <th class="text-center py-1 px-2">Cost / Tablet</th>
+                        <th class="text-center py-1 px-2">Cost / Unit</th>
                         <th class="text-center py-1 px-2">Total</th>
                     </tr>
                 </thead>

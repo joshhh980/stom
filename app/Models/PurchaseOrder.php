@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PurchaseOrderStatus;
 use App\Http\Requests\PurchaseOrderRequest;
+use App\Models\Item;
 use App\Traits\HasPurchaseOrderStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -126,11 +127,12 @@ class PurchaseOrder extends Model
         $this->fill($inputData)->save();
 
         $pivotData = [];
+        $itemUnits = Item::whereIn('id', $request->item_id)->pluck('unit', 'id');
         foreach ($request->item_id as $index => $itemId) {
             $pivotData[$itemId] = [
                 'quantity'    => $request->qty[$index] ?? 0,
                 'price'       => $request->price[$index] ?? 0,
-                'unit'        => $request->unit[$index] ?? null,
+                'unit'        => $itemUnits->get($itemId),
                 'total'       => $request->total[$index] ?? 0,
                 'expiry_date' => !empty($request->expiry_date[$index]) ? $request->expiry_date[$index] : null,
                 'batch_no'    => !empty($request->batch_no[$index]) ? $request->batch_no[$index] : null,

@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\StockType;
 use App\Models\Receiving;
 use App\Models\Stock;
+use App\Models\Item;
 
 class SyncStockAllocations
 {
@@ -12,6 +13,7 @@ class SyncStockAllocations
     {
         $stockIds = [];
         $backorderItemIndices = [];
+        $itemUnits = Item::whereIn('id', $data['item_id'] ?? [])->pluck('unit', 'id');
 
         foreach ($data['item_id'] ?? [] as $k => $itemId) {
             $qty = $data['qty'][$k] ?? 0;
@@ -22,6 +24,7 @@ class SyncStockAllocations
             $stock = Stock::create([
                 'item_id'     => $itemId,
                 'quantity'    => $qty,
+                'unit'        => $itemUnits->get($itemId),
                 'price'       => $price,
                 'total'       => $total,
                 'type'        => StockType::IN,

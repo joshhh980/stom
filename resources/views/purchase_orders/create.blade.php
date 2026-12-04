@@ -49,7 +49,6 @@
 
                     <fieldset>
                         <legend class="text-info">Item Form</legend>
-                        <p class="text-muted">Enter quantities as tablets. The cost shown is per tablet.</p>
                         <div class="row justify-content-start align-items-end">
                             <div class="col-md-3">
                                 <div class="form-group"><label for="item_id">Item</label><select id="item_id" class="custom-select select2">
@@ -57,7 +56,13 @@
                                     </select></div>
                             </div>
                             <div class="col-md-2">
-                                <div class="form-group"><label for="qty">Qty (tablets)</label><input type="number" step="any" class="form-control rounded-0" id="qty"></div>
+                                <div class="form-group"><label for="qty">Qty</label><input type="number" step="any" class="form-control rounded-0" id="qty"></div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label for="item_unit">Unit</label>
+                                    <div id="item_unit" class="form-control rounded-0 bg-light" aria-live="polite">Select an item</div>
+                                </div>
                             </div>
                             <div class="col-md-2">
                                 <div class="form-group"><label for="expiry_date">Expiry Date</label><input type="date" class="form-control rounded-0" id="expiry_date"></div>
@@ -84,11 +89,11 @@
                         <thead>
                             <tr class="text-light bg-navy">
                                 <th class="text-center py-1 px-2"></th>
-                                <th class="text-center py-1 px-2">Qty (tablets)</th>
+                                <th class="text-center py-1 px-2">Qty</th>
                                 <th class="text-center py-1 px-2">Item</th>
                                 <th class="text-center py-1 px-2">Expiry Date</th>
                                 <th class="text-center py-1 px-2">Batch No</th>
-                                <th class="text-center py-1 px-2">Cost / Tablet</th>
+                                <th class="text-center py-1 px-2">Cost / Unit</th>
                                 <th class="text-center py-1 px-2">Total</th>
                             </tr>
                         </thead>
@@ -103,7 +108,7 @@
                                     <span class="visible">{{ number_format($item->pivot->quantity) }}</span>
                                     <input type="hidden" name="item_id[]" value="{{ $item->id }}"><input type="hidden" name="qty[]" value="{{ $item->pivot->quantity }}"><input type="hidden" name="expiry_date[]" value="{{ $item->pivot->expiry_date }}"><input type="hidden" name="batch_no[]" value="{{ $item->pivot->batch_no }}"><input type="hidden" name="price[]" value="{{ $item->pivot->price }}"><input type="hidden" name="total[]" value="{{ $item->pivot->total }}">
                                 </td>
-                                <td class="py-1 px-2 item-name">{{ $item->name }}</td>
+                                <td class="py-1 px-2 item-name">{{ $item->name }} <span class="badge badge-secondary">{{ $item->unit ?? 'unit' }}</span></td>
                                 <td class="py-1 px-2 text-center expiry">{{ $item->pivot->expiry_date ?? 'N/A' }}</td>
                                 <td class="py-1 px-2 text-center batch">{{ $item->pivot->batch_no ?? 'N/A' }}</td>
                                 <td class="py-1 px-2 text-right price">{{ number_format($item->pivot->price, 2) }}</td>
@@ -172,16 +177,25 @@
         itemSelect.html('<option disabled selected></option>');
         if (allItems && allItems.length > 0) {
             allItems.forEach(function(item) {
-                itemSelect.append('<option value="' + item.id + '" data-cost="' + item.cost + '" data-supplier="' + item.supplier_id + '">' + item.name + '</option>');
+                itemSelect.append($('<option>')
+                    .val(item.id)
+                    .attr('data-cost', item.cost)
+                    .attr('data-supplier', item.supplier_id)
+                    .attr('data-unit', item.unit || '')
+                    .text(item.name));
             });
         }
         itemSelect.trigger('change');
+        itemSelect.on('change', function() {
+            $('#item_unit').text($(this).find(':selected').data('unit') || 'Select an item');
+        });
 
         $('#add_to_list').click(function() {
             var itemSelect = $('#item_id');
             var itemId = itemSelect.val();
-            var itemName = itemSelect.find('option:selected').text();
+            var itemName = $('<span>').text(itemSelect.find('option:selected').text()).html();
             var cost = parseFloat(itemSelect.find('option:selected').attr('data-cost')) || 0;
+            var unit = $('<span>').text(itemSelect.find('option:selected').data('unit') || 'unit').html();
             var qty = parseFloat($('#qty').val()) || 0;
             var expiry = $('#expiry_date').val() || '';
             var batch = $('#batch_no').val() || '';
@@ -201,7 +215,7 @@
                     <span>${qty}</span>
                     <input type="hidden" name="item_id[]" value="${itemId}"><input type="hidden" name="qty[]" value="${qty}"><input type="hidden" name="expiry_date[]" value="${expiry}"><input type="hidden" name="batch_no[]" value="${batch}"><input type="hidden" name="price[]" value="${cost}"><input type="hidden" name="total[]" value="${total}">
                 </td>
-                <td class="py-1 px-2 item-name">${itemName}</td>
+                <td class="py-1 px-2 item-name">${itemName} <span class="badge badge-secondary">${unit}</span></td>
                 <td class="py-1 px-2 text-center expiry">${expiry || 'N/A'}</td>
                 <td class="py-1 px-2 text-center batch">${batch || 'N/A'}</td>
                 <td class="py-1 px-2 text-right price">${cost.toFixed(2)}</td>

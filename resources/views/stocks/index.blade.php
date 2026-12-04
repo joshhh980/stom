@@ -42,7 +42,7 @@
                         <th class="py-1 px-2">Item Name</th>
                         <th class="py-1 px-2">Supplier</th>
                         <th class="py-1 px-2">Description</th>
-                        <th class="py-1 px-2 text-center">Available Tablets</th>
+                        <th class="py-1 px-2 text-center">Available Stock</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -53,7 +53,7 @@
                             <td class="align-middle py-1 px-2">{{ $row->supplier_id ?? 'N/A' }}</td>
                             <td class="align-middle py-1 px-2">{{ $row->description }}</td>
                             <td class="text-right align-middle py-1 px-2 font-weight-bold">
-                                {{ number_format($row->available_stock) }}
+                                {{ number_format($row->available_stock) }} {{ $row->unit ?? 'unit' }}
                             </td>
                         </tr>
                     @endforeach

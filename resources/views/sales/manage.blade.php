@@ -56,7 +56,7 @@
 
                     <fieldset>
                         <legend class="text-info">Select Items</legend>
-                        <p class="text-muted mb-2">Stock and quantities are counted in tablets. Unit price is per tablet; click a quantity or unit price to edit it.</p>
+                        <p class="text-muted mb-2">Click a quantity or unit price to edit it.</p>
                         <div class="form-group mb-2">
                             <input type="text" id="item_search" class="form-control rounded-0" placeholder="Search items by name...">
                         </div>
@@ -72,7 +72,7 @@
                                         GHS {{ number_format($sellingPrice, 2) }}
                                     </span><br>
                                     <span class="stock-tag {{ $item->available_stock <= 5 ? 'low' : 'ok' }}">
-                                        {{ number_format($item->available_stock) }} tablets in stock
+                                        {{ number_format($item->available_stock) }} {{ $item->unit ?? 'units' }} in stock
                                     </span>
                                 </div>
                                 @endforeach
@@ -96,8 +96,8 @@
                             <tr class="text-light bg-navy">
                                 <th class="text-center py-1 px-2"></th>
                                 <th class="text-center py-1 px-2">Item</th>
-                                <th class="text-center py-1 px-2">Qty (tablets)</th>
-                                <th class="text-center py-1 px-2">Unit Price / Tablet</th>
+                                <th class="text-center py-1 px-2">Qty</th>
+                                <th class="text-center py-1 px-2">Unit Price</th>
                                 <th class="text-center py-1 px-2">Total</th>
                             </tr>
                         </thead>
@@ -109,6 +109,7 @@
                                 </td>
                                 <td class="py-1 px-2 item">
                                     <span class="item-name">{{ $row->item->name }}</span><br>
+                                    <span class="badge badge-secondary">{{ $row->item->unit ?? 'unit' }}</span><br>
                                     <span class="item-desc">{{ $row->item->description }}</span>
                                 </td>
 
@@ -229,7 +230,9 @@
             var input = $('<input type="number" step="any" min="0" class="form-control form-control-sm cell-input">').val(current);
             input.attr(
                 'aria-label',
-                cell.hasClass('qty-cell') ? 'Quantity in tablets' : 'Unit price per tablet'
+                cell.hasClass('qty-cell')
+                    ? 'Quantity in ' + (items[cell.closest('tr').data('id')]?.unit ?? 'units')
+                    : 'Unit price per ' + (items[cell.closest('tr').data('id')]?.unit ?? 'unit')
             );
             cell.append(input);
             input.trigger('focus');

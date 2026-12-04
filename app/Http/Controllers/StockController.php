@@ -47,7 +47,6 @@ class StockController extends Controller
         $items = Item::where('status', Status::ACTIVE->value)
             ->orderBy('name', 'asc')
             ->get();
-
         return view('stocks.manage', compact('stock', 'items'));
     }
 
@@ -57,10 +56,12 @@ class StockController extends Controller
         $validated = $request->validated();
 
         $price = $validated['price'];
+        $item = Item::findOrFail($validated['item_id']);
 
         $stockData = [
             'item_id'     => $validated['item_id'],
             'quantity'    => $validated['quantity'],
+            'unit'        => $item->unit,
             'price'       => $price,
             'total'       => $validated['quantity'] * $price,
             'type'        => StockType::IN,
