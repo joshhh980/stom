@@ -28,6 +28,7 @@ class StoreItemRequest extends FormRequest
             ],
             'description' => 'nullable|string',
             'cost'        => 'required|numeric|min:0',
+            'unit'        => 'required|string|max:100|exists:unit_list,name',
             'status'      => ['required', new Enum(Status::class)],
             'quantity'    => [$isUpdate ? 'nullable' : 'nullable', 'integer', 'min:0'],
             'expiry_date' => 'nullable|date',

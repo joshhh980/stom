@@ -12,8 +12,17 @@
             <textarea name="description" id="description" rows="2" class="form-control">{{ old('description', $item->description) }}</textarea>
         </div>
         <div class="form-group">
-            <label for="cost">Cost / Tablet</label>
+            <label for="cost" id="cost-unit-label">Cost / {{ old('unit', $item->unit ?? 'unit') }}</label>
             <input type="number" name="cost" id="cost" step="any" min="0" class="form-control text-right" value="{{ old('cost', $item->cost) }}" required>
+        </div>
+        <div class="form-group">
+            <label for="unit">Unit</label>
+            <select name="unit" id="unit" class="custom-select" required>
+                <option value="">Select a unit</option>
+                @foreach($units as $unit)
+                    <option value="{{ $unit->name }}" @selected(old('unit', $item->unit) === $unit->name)>{{ $unit->name }}</option>
+                @endforeach
+            </select>
         </div>
         <div class="form-group">
             <label for="status">Status</label>
@@ -24,8 +33,8 @@
         </div>
         @if(!$item->exists)
         <div class="form-group">
-            <label for="quantity">Initial Quantity (tablets)</label>
-            <input type="number" name="quantity" id="quantity" min="0" class="form-control" aria-label="Initial quantity in tablets" value="{{ old('quantity') }}">
+            <label for="quantity">Initial Quantity</label>
+            <input type="number" name="quantity" id="quantity" min="0" class="form-control" aria-label="Initial quantity" value="{{ old('quantity') }}">
         </div>
         <div class="form-group">
             <label for="expiry_date">Expiry Date</label>
@@ -40,32 +49,36 @@
 </div>
 
 <script>
-$(function () {
-    $('#item-form').on('submit', function (event) {
-        event.preventDefault();
-        const form = this;
-        $('.err-msg').remove();
-        start_loader();
+    $(function() {
+        $('#unit').on('change', function() {
+            $('#cost-unit-label').text('Cost / ' + ($(this).val() || 'unit'));
+        });
 
-        $.ajax({
-            url: form.action,
-            method: 'POST',
-            data: new FormData(form),
-            contentType: false,
-            processData: false,
-            dataType: 'json',
-            success: function (response) {
-                if (response.status === 'success') location.reload();
-            },
-            error: function (xhr) {
-                end_loader();
-                const errors = xhr.responseJSON?.errors || {};
-                Object.values(errors).flat().forEach(function (message) {
-                    $('<div class="alert alert-danger err-msg"></div>').text(message).prependTo(form);
-                });
-                if (!Object.keys(errors).length) alert_toast('An error occurred.', 'error');
-            }
+        $('#item-form').on('submit', function(event) {
+            event.preventDefault();
+            const form = this;
+            $('.err-msg').remove();
+            start_loader();
+
+            $.ajax({
+                url: form.action,
+                method: 'POST',
+                data: new FormData(form),
+                contentType: false,
+                processData: false,
+                dataType: 'json',
+                success: function(response) {
+                    if (response.status === 'success') location.reload();
+                },
+                error: function(xhr) {
+                    end_loader();
+                    const errors = xhr.responseJSON?.errors || {};
+                    Object.values(errors).flat().forEach(function(message) {
+                        $('<div class="alert alert-danger err-msg"></div>').text(message).prependTo(form);
+                    });
+                    if (!Object.keys(errors).length) alert_toast('An error occurred.', 'error');
+                }
+            });
         });
     });
-});
 </script>

@@ -4,7 +4,7 @@
         <dd class="pl-3">{{ $item->name }}</dd>
         <dt class="text-info">Description:</dt>
         <dd class="pl-3">{{ $item->description }}</dd>
-        <dt class="text-info">Cost / Tablet:</dt>
+        <dt class="text-info">Cost / {{ $item->unit ?? 'unit' }}:</dt>
         <dd class="pl-3">{{ number_format($item->cost, 2) }}</dd>
         <dt class="text-info">Supplier:</dt>
         <dd class="pl-3">{{ $item->supplier_id ?? 'N/A' }}</dd>

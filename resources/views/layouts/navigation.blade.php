@@ -92,6 +92,14 @@
                                     </a>
                                 </li>
 
+                                <!-- Unit List -->
+                                <li class="nav-item">
+                                    <a href="{{ route('units.index') }}" class="nav-link {{ request()->routeIs('units.*') ? 'active' : '' }}">
+                                        <i class="nav-icon fas fa-ruler"></i>
+                                        <p>Unit List</p>
+                                    </a>
+                                </li>
+
                                 <!-- User List -->
                                 <li class="nav-item">
                                     <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">

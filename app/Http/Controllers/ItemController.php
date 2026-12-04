@@ -6,6 +6,7 @@ use App\Enums\StockType;
 use App\Http\Requests\StoreItemRequest;
 use App\Models\Item;
 use App\Models\Stock;
+use App\Models\Unit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +23,9 @@ class ItemController extends Controller
     {
         $item = new Item(['status' => 1]);
 
-        return view('items.manage', compact('item'));
+        $units = Unit::active()->orderBy('name')->get();
+
+        return view('items.manage', compact('item', 'units'));
     }
 
     public function store(StoreItemRequest $request): JsonResponse
@@ -35,7 +38,7 @@ class ItemController extends Controller
             $item = Item::updateOrCreate(
                 ['id' => $id],
                 collect($validated)->only([
-                    'name', 'description', 'cost', 'status',
+                    'name', 'description', 'cost', 'unit', 'status',
                 ])->all()
             );
 
@@ -43,6 +46,7 @@ class ItemController extends Controller
                 Stock::create([
                     'item_id' => $item->id,
                     'quantity' => $quantity,
+                    'unit' => $item->unit,
                     'price' => $item->cost,
                     'total' => $quantity * $item->cost,
                     'type' => StockType::IN,
@@ -67,7 +71,9 @@ class ItemController extends Controller
 
     public function edit(Item $item)
     {
-        return view('items.manage', compact('item'));
+        $units = Unit::active()->orderBy('name')->get();
+
+        return view('items.manage', compact('item', 'units'));
     }
 
     public function destroy(Item $item): JsonResponse

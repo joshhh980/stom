@@ -26,6 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('sales', Controllers\SaleController::class);
 
     Route::resource('suppliers', Controllers\SupplierController::class);
+    Route::resource('units', Controllers\UnitController::class);
     Route::resource('items', Controllers\ItemController::class);
     Route::resource('users', Controllers\UserController::class);
     Route::get('/audit-logs', [Controllers\AuditLogController::class, 'index'])->name('audit-logs.index');

@@ -44,6 +44,7 @@ class Item extends Model
         'supplier_id',
         'cost',
         'cost_price',
+        'unit',
         'status',
     ];
 

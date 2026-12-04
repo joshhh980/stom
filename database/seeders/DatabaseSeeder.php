@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $this->call(SystemInfoSeeder::class);
+        $this->call(UnitSeeder::class);
+        $this->call(AssignItemUnitsSeeder::class);
 
         DB::table('users')->update([
             'password' => \Illuminate\Support\Facades\Hash::make('password'),
